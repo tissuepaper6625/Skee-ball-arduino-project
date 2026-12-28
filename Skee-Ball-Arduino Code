@@ -1,0 +1,187 @@
+#include <LiquidCrystal.h>
+
+// LCD setup
+int rs = 4, en = 9, d4 = 7, d5 = 6, d6 = 5, d7 = 8;
+LiquidCrystal lcd(rs, en, d4, d5, d6, d7);
+
+// Pin setup
+int buttonPin = 11;      // Push button
+int buzzer = 12;         // Buzzer
+int photoResistor = A0;  // Photoresistor
+
+// Variables
+int totalScore = 0;          // Total score across all levels
+int questionIndex = 0;       // Current question index
+int answers[3] = {4, 6, 8};  // Example answers for the three questions
+String questions[3] = {
+  "What is 2+2?",
+  "What is 3+3?",
+  "What is 4+4?"
+};
+bool allLevelsWon = true;    // Track if all levels are won
+
+void setup() {
+  // LCD setup
+  lcd.begin(16, 2);
+  lcd.print("Rollin'");
+  lcd.setCursor(1, 3);
+  lcd.print("Fun");
+  delay(4000);
+  lcd.clear();
+  lcd.print("press button");
+          
+
+  // Pins setup
+  pinMode(buttonPin, INPUT);
+  pinMode(buzzer, OUTPUT);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Wait for the button press to start the game
+  if (digitalRead(buttonPin) == HIGH) {
+    lcd.clear();
+    lcd.print(questions[questionIndex]); // Display the question
+    delay(2000);
+
+    int scoreTarget = answers[questionIndex];
+    int score = 0;
+
+    // Countdown before starting
+    lcd.clear();
+    for (int i = 3; i > 0; i--) {
+      lcd.setCursor(0, 0);
+      lcd.print("Starting in...");
+      lcd.setCursor(0, 1);
+      lcd.print(i);
+      delay(1000);
+    }
+
+    lcd.clear();
+    unsigned long startTime = millis();
+
+    // Game loop (20 seconds max)
+    while (millis() - startTime < 20000) {
+      int lightValue = analogRead(photoResistor);
+      Serial.println("Analog value: " + String(lightValue));
+      
+      if (lightValue < 40) { // Assuming <590 means a ball passed
+        score++;
+        totalScore++; // Update total score
+        lcd.setCursor(0, 1);
+        lcd.print("Score: ");
+        lcd.print(score);
+        delay(500); // Debounce
+
+        // If target score is reached, transition to next question
+        if (score >= scoreTarget) {
+          lcd.clear();
+          lcd.print("Nice one!");
+          delay(2000);
+          lcd.clear();
+          lcd.print("Next question!");
+          delay(2000);
+          lcd.clear();
+          lcd.print("press button");
+          delay(2000);
+          break; // Exit the game loop early
+        }
+      }
+    }
+
+    // If the target was not reached
+    if (score < scoreTarget) {
+      allLevelsWon = false; // Mark that the user failed a level
+      digitalWrite(buzzer, HIGH); // Activate buzzer
+      digitalWrite(buzzer,HIGH);
+delay(300);
+digitalWrite(buzzer,LOW);
+delay(200);//wait for 1ms
+digitalWrite(buzzer,HIGH);
+delay(300);
+digitalWrite(buzzer,LOW);
+delay(100);//wait for 1ms
+digitalWrite(buzzer,HIGH);
+delay(300);
+digitalWrite(buzzer,LOW);
+delay(100);//wait for 1ms
+digitalWrite(buzzer,HIGH);
+delay(300);
+digitalWrite(buzzer,LOW);
+delay(100);//wait for 1ms
+digitalWrite(buzzer,HIGH);
+delay(100);
+digitalWrite(buzzer,LOW);
+delay(100);//wait for 1ms
+digitalWrite(buzzer,HIGH);
+delay(300);
+digitalWrite(buzzer,LOW);
+delay(100);//wait for 1ms
+digitalWrite(buzzer,HIGH);
+delay(100);
+digitalWrite(buzzer,LOW);
+delay(100);//wait for 1ms
+digitalWrite(buzzer,HIGH);
+delay(100);
+digitalWrite(buzzer,LOW);
+delay(100);//wait for 1ms
+      digitalWrite(buzzer, LOW); // Deactivate buzzer
+      lcd.clear();
+      lcd.print("You can do");
+      lcd.setCursor(0, 1);
+      lcd.print("better than that!");
+      delay(2000);
+      lcd.clear();
+      lcd.print("Next question!");
+      delay(2000);
+      lcd.clear();
+      lcd.print("press button");
+      delay(2000);
+    }
+
+    // Move to the next question
+    questionIndex++;
+
+    if (questionIndex >= 3) { // After all questions
+      // End of the game
+      lcd.clear();
+      if (allLevelsWon) {
+        lcd.print("Congrats! You");
+        lcd.setCursor(0, 1);
+        lcd.print("Completed Game!");
+        playHappyBirthday(); // Play "Happy Birthday" in C Major
+      } else {
+        lcd.print("Better luck");
+        lcd.setCursor(0, 1);
+        lcd.print("next time!");
+      }
+
+      // Show the total score
+      delay(3000);
+      lcd.clear();
+      lcd.print("Final Score:");
+      lcd.setCursor(0, 1);
+      lcd.print(totalScore);
+      while (true); // Stop further execution
+    }
+  }
+}
+
+void playHappyBirthday() {
+  // Happy Birthday in C Major
+  int melody[] = {262, 262, 294, 262, 349, 330, 262, 262, 294, 262, 392, 349, 262, 262, 523, 440, 349, 330, 294};
+  int noteDurations[] = {
+    8, 8, 4, 4, 4, 2, // Happy Birthday to You
+    8, 8, 4, 4, 4, 2, // Happy Birthday to You
+    8, 8, 4, 4, 4, 4, 4, // Happy Birthday dear [Name]
+    8, 8, 4, 4, 4, 2 // Happy Birthday to You
+  };
+
+  for (int i = 0; i < 25; i++) {
+    int duration = 1000 / noteDurations[i]; // Calculate note duration
+    tone(buzzer, melody[i], duration);
+    delay(duration * 1.30); // Add a slight gap between notes
+    noTone(buzzer);
+  }
+}
